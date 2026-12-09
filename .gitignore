@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+dist/
+.autoqa/
+*.log
+.env
+.env.*
+
+# Local IDE settings
+.vscode/
