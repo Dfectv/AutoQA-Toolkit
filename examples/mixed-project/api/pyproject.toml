@@ -1,3 +1,5 @@
+# Minimal project metadata for Python language detection.
+
 [project]
 name = "sample-api"
 version = "0.1.0"
