@@ -1,1 +1,7 @@
-{"name":"sample-web","private":true,"devDependencies":{"vitest":"*"}}
+{
+  "name": "sample-web",
+  "private": true,
+  "devDependencies": {
+    "vitest": "*"
+  }
+}

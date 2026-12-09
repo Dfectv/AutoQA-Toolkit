@@ -1,3 +1,5 @@
+# Minimal Cargo package metadata for Rust language detection.
+
 [package]
 name = "sample-native"
 version = "0.1.0"
