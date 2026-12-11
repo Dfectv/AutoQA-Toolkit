@@ -1,13 +1,15 @@
 {
   "name": "autoqa-toolkit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Read-only multi-language test automation project analyzer and setup planner",
+  "description": "Multi-language test automation toolkit for repository analysis, environment diagnostics, and testing setup planning",
   "type": "module",
-  "engines": { "node": ">=22.16.0" },
+  "engines": {
+    "node": ">=22.16.0"
+  },
   "scripts": {
     "autoqa": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/cli.ts",
-    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/analyzer.test.ts",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/analyzer.test.ts tests/doctor.test.ts tests/probe.test.ts tests/orchestration.test.ts tests/doctor-cli.test.ts tests/format.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
