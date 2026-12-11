@@ -369,10 +369,34 @@ supported programming language toolchains.
 
 The v0.1.0 baseline passed all 31 tests on Windows and Linux.
 
-The v0.2.0 implementation has passed all 83 tests on Windows, together
-with TypeScript verification and manual CLI testing.
+The v0.2.0 implementation has passed all 83 automated tests on both
+Windows and Linux, with no failures or skipped tests.
 
-Full Linux and macOS verification of the v0.2.0 implementation is pending.
+### Cross-platform verification
+
+| Environment | Node.js | npm | Architecture | Tests |
+| --- | --- | --- | --- | --- |
+| Windows | 24.13.0 | 11.6.2 | x64 | 83/83 passed |
+| Ubuntu 24.04 (WSL2) | 22.23.2 | 10.9.8 | x64 | 83/83 passed |
+| macOS | Pending | Pending | Pending | Not verified |
+
+Both verified environments passed TypeScript compilation checks and
+manual CLI verification, including repository analysis, setup planning,
+environment diagnostics, language filtering, and JSON output.
+
+Live version-checking results were compared against direct executable
+commands for the following development tools:
+
+- Windows: Python, pip, and .NET SDK listings.
+- Linux: Python, GCC, G++, and GNU Make.
+
+The version information reported by AutoQA matched the corresponding
+direct executable output.
+
+The complete automated suite represents 83 unique tests and 166
+successful test executions across the two verified environments.
+
+macOS verification is planned for a future cross-platform CI workflow.
 
 ## Safety and limitations
 
@@ -418,8 +442,9 @@ Full Linux and macOS verification of the v0.2.0 implementation is pending.
 - A detected executable does not guarantee that it is usable or compatible.
 - The reported architecture is the architecture of the running Node.js
   process, which may differ from the underlying hardware.
-- Windows and WSL environments are inspected separately when AutoQA runs
-  inside those respective environments.
+- WSL may inherit Windows PATH entries. AutoQA can therefore discover
+  Windows-hosted tools from within WSL. Discovery does not guarantee
+  that these tools are executable or compatible with Linux.
 
 ## Development workflow
 
