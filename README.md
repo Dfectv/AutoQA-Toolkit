@@ -369,8 +369,8 @@ supported programming language toolchains.
 
 The v0.1.0 baseline passed all 31 tests on Windows and Linux.
 
-The v0.2.0 implementation has passed all 83 automated tests on both
-Windows and Linux, with no failures or skipped tests.
+The v0.2.0 implementation has passed all 83 automated tests on
+Windows, Linux, and macOS, with no failures or skipped tests.
 
 ### Cross-platform verification
 
@@ -378,9 +378,9 @@ Windows and Linux, with no failures or skipped tests.
 | --- | --- | --- | --- | --- |
 | Windows | 24.13.0 | 11.6.2 | x64 | 83/83 passed |
 | Ubuntu 24.04 (WSL2) | 22.23.2 | 10.9.8 | x64 | 83/83 passed |
-| macOS | Pending | Pending | Pending | Not verified |
+| macOS 26.6.2 (VMware) | 24.24.0 | 11.21.3 | x64 | 83/83 passed |
 
-Both verified environments passed TypeScript compilation checks and
+All three environments passed TypeScript compilation checks and
 manual CLI verification, including repository analysis, setup planning,
 environment diagnostics, language filtering, and JSON output.
 
@@ -389,14 +389,21 @@ commands for the following development tools:
 
 - Windows: Python, pip, and .NET SDK listings.
 - Linux: Python, GCC, G++, and GNU Make.
+- macOS: Python, Apple Clang, Clang++, gcc, g++, and GNU Make.
 
 The version information reported by AutoQA matched the corresponding
 direct executable output.
 
-The complete automated suite represents 83 unique tests and 166
-successful test executions across the two verified environments.
+The complete automated suite represents 83 unique tests and 249
+successful test executions across the three verified environments.
 
-macOS verification is planned for a future cross-platform CI workflow.
+macOS verification was performed using an Intel x64 virtual machine
+with Apple Command Line Tools installed.
+
+ARM64 compatibility remains unverified.
+
+Automated cross-platform CI verification is planned for a future
+release.
 
 ## Safety and limitations
 
@@ -445,6 +452,13 @@ macOS verification is planned for a future cross-platform CI workflow.
 - WSL may inherit Windows PATH entries. AutoQA can therefore discover
   Windows-hosted tools from within WSL. Discovery does not guarantee
   that these tools are executable or compatible with Linux.
+  - On macOS, gcc and g++ may invoke Apple Clang rather than GNU
+  compilers. Registry labels identify expected executable names,
+  while version output reflects the actual executable response.
+- Operating system executable stubs may be detected even when the
+  underlying development toolchain is unavailable.
+- Windows, Linux, and macOS verification has been completed on x64
+  environments. ARM64 compatibility remains unverified.
 
 ## Development workflow
 
