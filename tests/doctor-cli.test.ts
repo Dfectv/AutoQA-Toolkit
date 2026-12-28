@@ -1,17 +1,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+
+import {
+  mkdtemp,
+  writeFile,
+  rm,
+} from 'node:fs/promises';
+
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { DoctorReport } from '../src/diagnostics/doctor.ts';
+
+import type {
+  DoctorReport,
+} from '../src/diagnostics/doctor.ts';
 
 const cliPath = fileURLToPath(
   new URL('../src/cli.ts', import.meta.url),
 );
 
-/** Launch the CLI with a controlled executable search environment. */
+/**
+ * Launch the CLI with a controlled executable search environment.
+ */
 function cli(args: string[], path = '') {
   // Remove existing PATH variables, including Windows case variants.
   const env = Object.fromEntries(
@@ -37,7 +49,9 @@ function cli(args: string[], path = '') {
   });
 }
 
-/** Verify successful execution before parsing a JSON diagnostics report. */
+/**
+ * Verify successful execution before parsing a JSON diagnostics report.
+ */
 function jsonReport(result: ReturnType<typeof cli>): DoctorReport {
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stderr, '');
@@ -60,7 +74,10 @@ test('doctor CLI emits JSON for all 14 language profiles', () => {
 // Verify that language filtering is connected to the actual CLI.
 test('doctor CLI supports case-insensitive language filtering', () => {
   const report = jsonReport(cli([
-    'doctor', '--language', 'PYTHON', '--json',
+    'doctor',
+    '--language',
+    'PYTHON',
+    '--json',
   ]));
 
   assert.deepEqual(
@@ -74,7 +91,8 @@ test('doctor CLI supports case-insensitive language filtering', () => {
   );
 });
 
-// An incomplete baseline is a diagnostic finding, not a CLI failure.
+// An incomplete baseline is a diagnostic finding rather than a CLI
+// execution failure.
 test('doctor CLI reports missing tools in human-readable output', () => {
   const result = cli(['doctor', '--language', 'Rust']);
 
@@ -85,14 +103,21 @@ test('doctor CLI reports missing tools in human-readable output', () => {
   assert.match(result.stdout, /Rust compiler: missing/);
   assert.match(result.stdout, /Baselines incomplete: 1/);
   assert.match(result.stdout, /Version checks: disabled/);
-  assert.match(result.stdout, /No development tool commands were executed/);
+
+  assert.match(
+    result.stdout,
+    /No development tool commands were executed/,
+  );
 });
 
 // Create a discovery fixture without installing or executing Go.
 test('doctor CLI reports a detected baseline without execution', async t => {
   const root = await mkdtemp(join(tmpdir(), 'autoqa-doctor-cli-'));
 
-  t.after(() => rm(root, { recursive: true, force: true }));
+  t.after(() => rm(root, {
+    recursive: true,
+    force: true,
+  }));
 
   const name = process.platform === 'win32' ? 'go.exe' : 'go';
 
@@ -110,7 +135,11 @@ test('doctor CLI reports a detected baseline without execution', async t => {
 // Version checking must be explicitly requested through the CLI.
 test('doctor CLI accepts the opt-in versions flag', () => {
   const report = jsonReport(cli([
-    'doctor', '--language', 'Go', '--versions', '--json',
+    'doctor',
+    '--language',
+    'Go',
+    '--versions',
+    '--json',
   ]));
 
   assert.equal(report.versionsRequested, true);
@@ -134,14 +163,20 @@ test('doctor CLI rejects unexpected positional arguments', () => {
   assert.match(result.stderr, /does not accept positional arguments/);
 });
 
-// Diagnostics options must not silently change analyzer behavior.
-test('CLI rejects language filtering outside doctor', () => {
+// Language filtering is supported by diagnostics and infrastructure
+// setup but must not silently change repository analysis behavior.
+test('CLI rejects language filtering outside doctor and setup', () => {
   const result = cli(['analyze', '--language', 'Python']);
 
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /only supported by doctor/);
+
+  assert.match(
+    result.stderr,
+    /only supported by doctor and setup/,
+  );
 });
 
+// Development tool version probing remains exclusive to diagnostics.
 test('CLI rejects version probing outside doctor', () => {
   const result = cli(['languages', '--versions']);
 
@@ -149,7 +184,7 @@ test('CLI rejects version probing outside doctor', () => {
   assert.match(result.stderr, /only supported by doctor/);
 });
 
-// Help output must document the new command and its options.
+// Help output must document environment diagnostics and its options.
 test('CLI help documents environment diagnostics', () => {
   const result = cli(['--help']);
 
