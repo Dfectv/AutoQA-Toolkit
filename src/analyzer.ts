@@ -1,6 +1,7 @@
 import { lstat, readdir, readFile, realpath } from 'node:fs/promises';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { adapters } from './adapters/registry.ts';
+
 import type {
   Analysis,
   Evidence,
@@ -55,7 +56,9 @@ const evidence = (
   kind: Evidence['kind'],
 ): Evidence => ({ path: portable(file.path), kind });
 
-/** Inspect repository structure without executing or modifying target files. */
+/**
+ * Inspect repository structure without executing or modifying target files.
+ */
 export async function analyzeProject(input: string): Promise<Analysis> {
   const root = await realpath(resolve(input));
 
@@ -90,7 +93,9 @@ export async function analyzeProject(input: string): Promise<Analysis> {
         const path = join(dir, entry.name);
 
         if (entry.isDirectory()) {
-          if (!ignored.has(entry.name.toLowerCase())) stack.push(path);
+          if (!ignored.has(entry.name.toLowerCase())) {
+            stack.push(path);
+          }
         } else if (entry.isFile()) {
           files.push({ path, name: entry.name, dir });
         }
@@ -127,7 +132,9 @@ export async function analyzeProject(input: string): Promise<Analysis> {
   const groupFor = (file: ScannedFile) => {
     let dir = file.dir;
 
-    while (!boundaries.has(dir) && dir !== '.') dir = dirname(dir);
+    while (!boundaries.has(dir) && dir !== '.') {
+      dir = dirname(dir);
+    }
 
     return dir;
   };
@@ -140,12 +147,14 @@ export async function analyzeProject(input: string): Promise<Analysis> {
     groups.get(scope)!.push(file);
   }
 
-  // Cache selected file contents so shared framework rules do not reread them.
-  // A null value means the file could not be inspected safely or completely.
+  // Cache selected file contents so shared framework rules do not
+  // reread them. A null value indicates incomplete inspection.
   const contentCache = new Map<string, string | null>();
 
   const getContent = async (file: ScannedFile): Promise<string | null> => {
-    if (contentCache.has(file.path)) return contentCache.get(file.path)!;
+    if (contentCache.has(file.path)) {
+      return contentCache.get(file.path)!;
+    }
 
     let result: string | null = null;
 
@@ -195,9 +204,14 @@ export async function analyzeProject(input: string): Promise<Analysis> {
     );
 
     for (const adapter of adapters) {
-      // Kotlin build scripts alone are not Kotlin application source.
+      // Keep configuration files available for framework detection.
+      // AutoQA's Vitest configuration must not introduce JavaScript
+      // into TypeScript projects. Kotlin build scripts are similarly
+      // excluded from application source detection.
       const source = group.filter(f =>
         adapter.extensions.includes(extname(f.name).toLowerCase()) &&
+        !(adapter.name === 'JavaScript' &&
+          f.name.toLowerCase() === 'vitest.config.autoqa.mjs') &&
         !(adapter.name === 'Kotlin' && gradleScript.test(f.name)),
       );
 
@@ -254,7 +268,11 @@ export async function analyzeProject(input: string): Promise<Analysis> {
       .map(f => portable(f.path));
 
     if (languages.length || buildFiles.length) {
-      projects.push({ directory: portable(dir), buildFiles, languages });
+      projects.push({
+        directory: portable(dir),
+        buildFiles,
+        languages,
+      });
     }
   }
 
@@ -264,14 +282,25 @@ export async function analyzeProject(input: string): Promise<Analysis> {
       b.directory === '.' ? 1 : a.directory.localeCompare(b.directory, 'en'),
   );
 
-  return { root, projects, scannedFiles: files.length, warnings, complete };
+  return {
+    root,
+    projects,
+    scannedFiles: files.length,
+    warnings,
+    complete,
+  };
 }
 
-/** Recommend next steps without installing frameworks or creating files. */
+/**
+ * Recommend next steps without installing frameworks or creating files.
+ */
 export function createSetupPlan(analysis: Analysis): SetupPlan[] {
   return analysis.projects.flatMap(project =>
     project.languages.map(finding => {
-      const adapter = adapters.find(a => a.name === finding.language)!;
+      const adapter = adapters.find(
+        a => a.name === finding.language,
+      )!;
+
       const detectedFrameworks = finding.frameworks.map(f => f.name);
       const hasFramework = detectedFrameworks.length > 0;
 
