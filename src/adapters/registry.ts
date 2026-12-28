@@ -96,8 +96,17 @@ export const adapters: readonly LanguageAdapter[] = [
     frameworks: [
       {
         name: 'pytest',
-        files: /^pytest\.ini$/i,
-        manifest: /^(pyproject\.toml|requirements.*\.txt|setup\.cfg|Pipfile)$/i,
+
+        // Recognize standard configurations and our generated configuration.
+        files: /^(?:\.?pytest\.(?:ini|toml)|pytest\.autoqa\.ini)$/i,
+
+        // Inspect dependency manifests and other configuration formats.
+        manifest: new RegExp(
+          String.raw`^(pyproject\.toml|requirements.*\.txt|` +
+          String.raw`setup\.cfg|Pipfile|tox\.ini)$`,
+          'i',
+        ),
+
         content: /\[tool\.pytest|\[pytest\]|\bpytest\b/i,
       },
     ],
